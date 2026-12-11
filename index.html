@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VELVET — Moda Urbana</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d0d10;--card:#16161c;--line:#26262e;--txt:#f0f0f4;--muted:#8b8b96;--acc:#c6ff3d}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;background:rgba(13,13,16,.8);backdrop-filter:blur(16px);z-index:100;border-bottom:1px solid var(--line)}
+.logo{font-family:'Syne';font-size:24px;font-weight:800;letter-spacing:-1px}
+.logo em{color:var(--acc);font-style:normal}
+nav .links{display:flex;gap:28px}
+nav a{color:var(--txt);text-decoration:none;font-size:13.5px;letter-spacing:.5px;transition:.3s}
+nav a:hover{color:var(--acc)}
+.cart-btn{position:relative;background:var(--acc);color:#000;border:none;padding:11px 22px;border-radius:30px;font-weight:700;font-size:13px;cursor:pointer;transition:.3s}
+.cart-btn:hover{transform:scale(1.05)}
+.badge{position:absolute;top:-6px;right:-6px;background:#fff;color:#000;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800}
+@media(max-width:768px){nav .links{display:none}}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:0 6%;position:relative;background:url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&q=80') center/cover}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,13,16,.95),rgba(13,13,16,.4))}
+.hero-content{position:relative;z-index:2;max-width:620px}
+.hero .tag{display:inline-block;padding:8px 18px;border:1px solid var(--acc);color:var(--acc);border-radius:30px;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;font-weight:600}
+.hero h1{font-family:'Syne';font-size:clamp(48px,9vw,110px);line-height:.95;font-weight:800;letter-spacing:-3px}
+.hero h1 em{color:var(--acc);font-style:normal}
+.hero p{margin:26px 0 32px;color:var(--muted);font-size:17px;line-height:1.7;max-width:460px}
+.hero .btn{display:inline-block;padding:16px 40px;background:var(--acc);color:#000;font-weight:800;border-radius:40px;text-decoration:none;letter-spacing:1px;transition:.3s}
+.hero .btn:hover{transform:translateY(-3px);box-shadow:0 16px 50px rgba(198,255,61,.35)}
+
+/* FILTROS */
+.filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:60px 6% 20px}
+.chip{padding:10px 22px;border-radius:30px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;transition:.25s}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+.chip.active{background:var(--acc);border-color:var(--acc);color:#000}
+
+/* CATALOGO */
+.catalog{padding:20px 6% 100px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px}
+.prod{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);transition:.35s;display:flex;flex-direction:column;position:relative}
+.prod:hover{transform:translateY(-6px);border-color:var(--acc);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.prod .imgwrap{position:relative;overflow:hidden;height:300px}
+.prod img{width:100%;height:100%;object-fit:cover;transition:.5s}
+.prod:hover img{transform:scale(1.06)}
+.prod .tag-new{position:absolute;top:14px;left:14px;background:var(--acc);color:#000;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:5px 12px;border-radius:20px;text-transform:uppercase}
+.prod-body{padding:20px;display:flex;flex-direction:column;flex:1}
+.prod h3{font-size:17px;font-weight:600;margin-bottom:4px}
+.prod .cat{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px}
+.prod-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.prod .price{font-family:'Syne';font-size:22px;font-weight:800;color:var(--acc)}
+.add{background:transparent;border:1px solid var(--acc);color:var(--acc);padding:9px 18px;border-radius:30px;font-weight:700;font-size:12px;cursor:pointer;transition:.3s}
+.add:hover{background:var(--acc);color:#000}
+
+/* CART DRAWER */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.3s;z-index:200}
+.overlay.show{opacity:1;pointer-events:auto}
+.cart{position:fixed;top:0;right:0;width:min(420px,100%);height:100vh;background:var(--card);z-index:201;transform:translateX(100%);transition:.4s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.cart.show{transform:translateX(0)}
+.cart-head{padding:24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.cart-head h2{font-family:'Syne';font-size:22px}
+.close{background:none;border:none;font-size:24px;cursor:pointer;color:var(--muted)}
+.cart-items{flex:1;overflow-y:auto;padding:16px 24px}
+.ci{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.ci img{width:60px;height:70px;border-radius:10px;object-fit:cover}
+.ci-info{flex:1}
+.ci-info h4{font-size:14px;margin-bottom:3px}
+.ci-info .p{font-size:13px;color:var(--acc);font-weight:700}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer;font-weight:700}
+.qty span{font-weight:700;font-size:13px;min-width:18px;text-align:center}
+.cart-foot{padding:24px;border-top:1px solid var(--line)}
+.total{display:flex;justify-content:space-between;font-size:17px;font-weight:700;margin-bottom:16px}
+.total span{color:var(--acc);font-family:'Syne';font-size:24px}
+.checkout{width:100%;padding:16px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:14px;letter-spacing:1px;cursor:pointer;transition:.3s}
+.checkout:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(37,211,102,.35)}
+.empty{text-align:center;color:var(--muted);padding:60px 20px}
+
+footer{background:#08080a;text-align:center;padding:50px 6% 30px;border-top:1px solid var(--line)}
+footer .logo{margin-bottom:12px}
+footer p{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">VEL<em>VET</em></div>
+  <div class="links">
+    <a href="#catalogo">Tienda</a>
+    <a href="#catalogo">Novedades</a>
+    <a href="#catalogo">Ofertas</a>
+  </div>
+  <button class="cart-btn" onclick="toggleCart(true)">🛒 Carrito <span class="badge" id="badge">0</span></button>
+</nav>
+
+<div class="hero">
+  <div class="hero-content">
+    <div class="tag">Nueva Colección 2025</div>
+    <h1>VISTE TU <em>ACTITUD</em></h1>
+    <p>Moda urbana sin filtros. Piezas exclusivas para quienes no siguen tendencias, las crean.</p>
+    <a href="#catalogo" class="btn">EXPLORAR TIENDA</a>
+  </div>
+</div>
+
+<div class="filters" id="filters"></div>
+<div class="catalog" id="catalogo"></div>
+
+<div class="overlay" id="overlay" onclick="toggleCart(false)"></div>
+<aside class="cart" id="cart">
+  <div class="cart-head">
+    <h2>Tu carrito</h2>
+    <button class="close" onclick="toggleCart(false)">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="total">Total <span id="total">C$ 0</span></div>
+    <button class="checkout" onclick="checkout()">COMPRAR POR WHATSAPP</button>
+  </div>
+</aside>
+
+<footer>
+  <div class="logo">VEL<em style="color:var(--acc)">VET</em></div>
+  <p>Managua, Nicaragua · Envíos a todo el país</p>
+  <p style="margin-top:10px;font-size:12px">Demo creada por Omnex Agent</p>
+</footer>
+
+<script>
+const WA = '50588888888';
+const PRODUCTOS = [
+  {id:1,cat:'Hoodies',nombre:'Hoodie Oversize',precio:850,nuevo:true,img:'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&q=80'},
+  {id:2,cat:'Hoodies',nombre:'Hoodie Gráfico',precio:920,nuevo:false,img:'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&q=80'},
+  {id:3,cat:'Camisetas',nombre:'Tee Minimal',precio:380,nuevo:true,img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80'},
+  {id:4,cat:'Camisetas',nombre:'Tee Vintage',precio:420,nuevo:false,img:'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80'},
+  {id:5,cat:'Jeans',nombre:'Jean Slim Black',precio:1100,nuevo:false,img:'https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&q=80'},
+  {id:6,cat:'Jeans',nombre:'Jean Wide Leg',precio:1250,nuevo:true,img:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600&q=80'},
+  {id:7,cat:'Chamarras',nombre:'Bomber Jacket',precio:1500,nuevo:true,img:'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80'},
+  {id:8,cat:'Chamarras',nombre:'Denim Jacket',precio:1350,nuevo:false,img:'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&q=80'},
+  {id:9,cat:'Accesorios',nombre:'Gorra Snapback',precio:320,nuevo:false,img:'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=600&q=80'},
+  {id:10,cat:'Accesorios',nombre:'Bolso Tote',precio:580,nuevo:true,img:'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=600&q=80'},
+  {id:11,cat:'Accesorios',nombre:'Cadena Plata',precio:450,nuevo:false,img:'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80'},
+  {id:12,cat:'Camisetas',nombre:'Tee Oversize',precio:450,nuevo:true,img:'https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?w=600&q=80'}
+];
+let carrito = JSON.parse(localStorage.getItem('velvet_carrito') || '[]');
+let filtro = 'Todo';
+const cats = ['Todo', ...new Set(PRODUCTOS.map(p => p.cat))];
+
+function renderFilters(){
+  document.getElementById('filters').innerHTML = cats.map(c =>
+    `<button class="chip ${c===filtro?'active':''}" onclick="setFiltro('${c}')">${c}</button>`
+  ).join('');
+}
+function setFiltro(c){ filtro = c; renderFilters(); renderCatalogo(); }
+function renderCatalogo(){
+  const items = filtro==='Todo' ? PRODUCTOS : PRODUCTOS.filter(p => p.cat===filtro);
+  document.getElementById('catalogo').innerHTML = items.map(p => `
+    <div class="prod">
+      <div class="imgwrap">
+        <img src="${p.img}" alt="${p.nombre}">
+        ${p.nuevo?'<span class="tag-new">Nuevo</span>':''}
+      </div>
+      <div class="prod-body">
+        <h3>${p.nombre}</h3>
+        <div class="cat">${p.cat}</div>
+        <div class="prod-foot">
+          <div class="price">C$ ${p.precio}</div>
+          <button class="add" onclick="addToCart(${p.id})">+ Agregar</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function addToCart(id){
+  const p = PRODUCTOS.find(x => x.id===id);
+  const ex = carrito.find(x => x.id===id);
+  if(ex) ex.qty++;
+  else carrito.push({...p, qty:1});
+  saveCart(); renderCart(); toggleCart(true);
+}
+function cambiarQty(id, delta){
+  const it = carrito.find(x => x.id===id);
+  if(!it) return;
+  it.qty += delta;
+  if(it.qty <= 0) carrito = carrito.filter(x => x.id!==id);
+  saveCart(); renderCart();
+}
+function saveCart(){ localStorage.setItem('velvet_carrito', JSON.stringify(carrito)); }
+function renderCart(){
+  const total = carrito.reduce((s,i) => s + i.precio*i.qty, 0);
+  const count = carrito.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('badge').textContent = count;
+  document.getElementById('total').textContent = 'C$ ' + total;
+  const wrap = document.getElementById('cartItems');
+  if(!carrito.length){ wrap.innerHTML = '<div class="empty">Tu carrito está vacío 🛍️</div>'; return; }
+  wrap.innerHTML = carrito.map(i => `
+    <div class="ci">
+      <img src="${i.img}">
+      <div class="ci-info"><h4>${i.nombre}</h4><div class="p">C$ ${i.precio}</div></div>
+      <div class="qty">
+        <button onclick="cambiarQty(${i.id},-1)">−</button>
+        <span>${i.qty}</span>
+        <button onclick="cambiarQty(${i.id},1)">+</button>
+      </div>
+    </div>`).join('');
+}
+function toggleCart(open){
+  document.getElementById('cart').classList.toggle('show', open);
+  document.getElementById('overlay').classList.toggle('show', open);
+}
+function checkout(){
+  if(!carrito.length){ alert('Agrega productos primero 🛍️'); return; }
+  const total = carrito.reduce((s,i) => s + i.precio*i.qty, 0);
+  let txt = '*NUEVO PEDIDO — VELVET*\n\n';
+  carrito.forEach(i => { txt += `• ${i.qty}x ${i.nombre} — C$ ${i.precio*i.qty}\n`; });
+  txt += `\n*TOTAL: C$ ${total}*\n\n¡Gracias por tu compra! 🖤`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`, '_blank');
+}
+renderFilters(); renderCatalogo(); renderCart();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VELVET — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0d0d10;color:#f0f0f4;font-family:'Inter',sans-serif;min-height:100vh}
+header{padding:20px 6%;border-bottom:1px solid #26262e;display:flex;justify-content:space-between;align-items:center;background:#111116}
+h1{font-family:'Syne';font-size:24px;font-weight:800}
+h1 em{color:#c6ff3d;font-style:normal}
+a{color:#c6ff3d;text-decoration:none;font-size:13px;font-weight:600}
+main{padding:40px 6%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:36px}
+.stat{background:#16161c;border:1px solid #26262e;border-radius:16px;padding:22px}
+.stat .n{font-family:'Syne';font-size:34px;font-weight:800;color:#c6ff3d}
+.stat .l{font-size:12px;letter-spacing:1.5px;color:#8b8b96;text-transform:uppercase;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:#16161c;border-radius:16px;overflow:hidden;border:1px solid #26262e}
+th,td{padding:14px 16px;text-align:left;font-size:14px;border-bottom:1px solid #26262e}
+th{background:#111116;color:#c6ff3d;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+tr:hover td{background:#1b1b22}
+.st{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700}
+.st.ok{background:rgba(198,255,61,.15);color:#c6ff3d}
+.st.new{background:rgba(198,255,61,.3);color:#0d0d10}
+</style>
+</head>
+<body>
+<header>
+  <h1>VEL<em>VET</em> · Admin</h1>
+  <a href="index.html">← Ver sitio</a>
+</header>
+<main>
+  <div class="stats">
+    <div class="stat"><div class="n" id="total">0</div><div class="l">Productos</div></div>
+    <div class="stat"><div class="n" id="categorias">0</div><div class="l">Categorías</div></div>
+    <div class="stat"><div class="n" id="nuevos">0</div><div class="l">Novedades</div></div>
+    <div class="stat"><div class="n" id="stock">0</div><div class="l">En carrito</div></div>
+  </div>
+  <div id="tablaWrap"></div>
+</main>
+<script>
+const PRODUCTOS = [
+  {id:1,cat:'Hoodies',nombre:'Hoodie Oversize',precio:850,nuevo:true},
+  {id:2,cat:'Hoodies',nombre:'Hoodie Gráfico',precio:920,nuevo:false},
+  {id:3,cat:'Camisetas',nombre:'Tee Minimal',precio:380,nuevo:true},
+  {id:4,cat:'Camisetas',nombre:'Tee Vintage',precio:420,nuevo:false},
+  {id:5,cat:'Jeans',nombre:'Jean Slim Black',precio:1100,nuevo:false},
+  {id:6,cat:'Jeans',nombre:'Jean Wide Leg',precio:1250,nuevo:true},
+  {id:7,cat:'Chamarras',nombre:'Bomber Jacket',precio:1500,nuevo:true},
+  {id:8,cat:'Chamarras',nombre:'Denim Jacket',precio:1350,nuevo:false},
+  {id:9,cat:'Accesorios',nombre:'Gorra Snapback',precio:320,nuevo:false},
+  {id:10,cat:'Accesorios',nombre:'Bolso Tote',precio:580,nuevo:true},
+  {id:11,cat:'Accesorios',nombre:'Cadena Plata',precio:450,nuevo:false},
+  {id:12,cat:'Camisetas',nombre:'Tee Oversize',precio:450,nuevo:true}
+];
+function render(){
+  const carrito = JSON.parse(localStorage.getItem('velvet_carrito') || '[]');
+  document.getElementById('total').textContent = PRODUCTOS.length;
+  document.getElementById('categorias').textContent = new Set(PRODUCTOS.map(p=>p.cat)).size;
+  document.getElementById('nuevos').textContent = PRODUCTOS.filter(p=>p.nuevo).length;
+  document.getElementById('stock').textContent = carrito.reduce((s,i)=>s+i.qty,0);
+  let html = '<table><thead><tr><th>#</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Estado</th></tr></thead><tbody>';
+  PRODUCTOS.forEach((p,i) => {
+    html += `<tr><td>${i+1}</td><td>${p.nombre}</td><td>${p.cat}</td><td style="color:#c6ff3d;font-weight:700">C$ ${p.precio}</td><td><span class="st ${p.nuevo?'new':'ok'}">${p.nuevo?'Nuevo':'Disponible'}</span></td></tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('tablaWrap').innerHTML = html;
+}
+render();
+</script>
+</body>
+</html>
